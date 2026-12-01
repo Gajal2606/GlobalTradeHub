@@ -1,0 +1,530 @@
+
+import { useState } from 'react'
+import Signup from './pages/Signup'
+import Login from './pages/Login'
+import Marketplace from './pages/Marketplace'
+import ViewInquiries from './pages/ViewInquiries'
+import MyInquiries from './pages/MyInquiries'
+import AddProduct from './pages/AddProduct'
+import MyProducts from './pages/MyProducts'
+import Dashboard from './pages/Dashboard'
+import BusinessProfile from './pages/BusinessProfile'
+import Notifications from './pages/Notifications'
+
+function App() {
+  const [showSignup, setShowSignup] = useState(false)
+  const [showLogin, setShowLogin] = useState(false)
+  const [showMarketplace, setShowMarketplace] = useState(false)
+  const [showInquiries, setShowInquiries] = useState(false)
+  const [showMyInquiries, setShowMyInquiries] = useState(false)
+  const [showAddProduct, setShowAddProduct] = useState(false)
+  const [showMyProducts, setShowMyProducts] = useState(false)
+  const [showDashboard, setShowDashboard] = useState(false)
+  const [showBusinessProfile, setShowBusinessProfile] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+
+  // Homepage search
+  const [homeSearch, setHomeSearch] = useState('')
+  const [marketplaceSearch, setMarketplaceSearch] = useState('')
+
+  // After login, open Dashboard
+  const handleLoginSuccess = () => {
+    setShowLogin(false)
+    setShowSignup(false)
+    setShowMarketplace(false)
+    setShowInquiries(false)
+    setShowMyInquiries(false)
+    setShowAddProduct(false)
+    setShowMyProducts(false)
+    setShowBusinessProfile(false)
+    setShowNotifications(false)
+    setShowDashboard(true)
+  }
+
+  // Protected navigation
+  const openProtectedPage = (page, searchValue = null) => {
+    const token = localStorage.getItem('token')
+
+    if (!token) {
+      setShowLogin(true)
+      return
+    }
+
+    if (page === 'marketplace' && searchValue !== null) {
+      setMarketplaceSearch(searchValue)
+    }
+
+    setShowSignup(false)
+    setShowLogin(false)
+    setShowDashboard(false)
+    setShowMarketplace(page === 'marketplace')
+    setShowInquiries(page === 'inquiries')
+    setShowMyInquiries(page === 'myInquiries')
+    setShowAddProduct(page === 'addProduct')
+    setShowMyProducts(page === 'myProducts')
+    setShowBusinessProfile(page === 'businessProfile')
+    setShowNotifications(page === 'notifications')
+  }
+
+  // Dashboard navigation
+  const handleDashboardNavigation = (page) => {
+    openProtectedPage(page)
+  }
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+
+    setShowSignup(false)
+    setShowLogin(false)
+    setShowMarketplace(false)
+    setShowInquiries(false)
+    setShowMyInquiries(false)
+    setShowAddProduct(false)
+    setShowMyProducts(false)
+    setShowBusinessProfile(false)
+    setShowNotifications(false)
+    setShowDashboard(false)
+
+    alert('Logged out successfully!')
+  }
+
+  // Signup
+  if (showSignup) {
+    return <Signup onBack={() => setShowSignup(false)} />
+  }
+
+  // Login
+  if (showLogin) {
+    return (
+      <Login
+        onBack={() => setShowLogin(false)}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    )
+  }
+
+  // Dashboard
+  if (showDashboard) {
+    return (
+      <Dashboard
+        onNavigate={handleDashboardNavigation}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
+  // Business Profile
+  if (showBusinessProfile) {
+    return (
+      <BusinessProfile
+        onBack={() => {
+          setShowBusinessProfile(false)
+          setShowDashboard(true)
+        }}
+      />
+    )
+  }
+
+  // Notifications
+  if (showNotifications) {
+    return (
+      <Notifications
+        onBack={() => {
+          setShowNotifications(false)
+          setShowDashboard(true)
+        }}
+      />
+    )
+  }
+
+  // Marketplace
+  if (showMarketplace) {
+    return (
+      <Marketplace
+        onBack={() => setShowDashboard(true)}
+        initialSearch={marketplaceSearch}
+      />
+    )
+  }
+
+  // Supplier received inquiries
+  if (showInquiries) {
+    return <ViewInquiries onBack={() => setShowDashboard(true)} />
+  }
+
+  // Buyer sent inquiries
+  if (showMyInquiries) {
+    return <MyInquiries onBack={() => setShowDashboard(true)} />
+  }
+
+  // Add Product
+  if (showAddProduct) {
+    return <AddProduct onBack={() => setShowDashboard(true)} />
+  }
+
+  // My Products
+  if (showMyProducts) {
+    return <MyProducts onBack={() => setShowDashboard(true)} />
+  }
+
+  const categories = [
+    { icon: '🏭', name: 'Industrial Machinery', desc: 'Equipment & machinery' },
+    { icon: '🌾', name: 'Agriculture', desc: 'Agricultural products' },
+    { icon: '💻', name: 'Electronics', desc: 'Technology & electronics' },
+    { icon: '🧵', name: 'Textiles', desc: 'Fabric & garments' },
+    { icon: '🏗️', name: 'Construction', desc: 'Building materials' },
+    { icon: '📦', name: 'Packaging', desc: 'Packaging solutions' },
+  ]
+
+  return (
+    <div className="min-h-screen bg-white text-slate-800">
+
+      {/* Navbar */}
+      <nav className="flex flex-wrap items-center justify-between px-6 md:px-12 py-5 border-b">
+
+        <h1 className="text-2xl font-bold text-blue-700">
+          GlobalTrade<span className="text-slate-800">Hub</span>
+        </h1>
+
+        <div className="flex flex-wrap items-center gap-6 mt-3 md:mt-0">
+
+          <button
+            onClick={() => {
+              setShowMarketplace(false)
+              setShowInquiries(false)
+              setShowMyInquiries(false)
+              setShowAddProduct(false)
+              setShowMyProducts(false)
+              setShowBusinessProfile(false)
+              setShowNotifications(false)
+              setShowDashboard(false)
+              setShowLogin(false)
+              setShowSignup(false)
+            }}
+            className="hover:text-blue-600"
+          >
+            Home
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('marketplace')}
+            className="hover:text-blue-600"
+          >
+            Marketplace
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('marketplace')}
+            className="hover:text-blue-600"
+          >
+            Manufacturers
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('marketplace')}
+            className="hover:text-blue-600"
+          >
+            Distributors
+          </button>
+
+          <button
+            onClick={() => {
+              setShowMarketplace(false)
+              setShowInquiries(false)
+              setShowMyInquiries(false)
+              setShowAddProduct(false)
+              setShowMyProducts(false)
+              setShowBusinessProfile(false)
+              setShowNotifications(false)
+              setShowDashboard(false)
+            }}
+            className="hover:text-blue-600"
+          >
+            About
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('inquiries')}
+            className="hover:text-blue-600"
+          >
+            View Inquiries
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('myInquiries')}
+            className="hover:text-blue-600"
+          >
+            My Inquiries
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('notifications')}
+            className="hover:text-blue-600"
+          >
+            🔔 Notifications
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('myProducts')}
+            className="hover:text-blue-600"
+          >
+            My Products
+          </button>
+
+          <button
+            onClick={() => openProtectedPage('addProduct')}
+            className="hover:text-blue-600"
+          >
+            Add Product
+          </button>
+        </div>
+
+        {/* Login and Register */}
+        <div className="flex gap-3 mt-3 md:mt-0">
+
+          <button
+            onClick={() => setShowLogin(true)}
+            className="px-5 py-2 text-blue-700 border border-blue-700 rounded-lg hover:bg-blue-50"
+          >
+            Login
+          </button>
+
+          <button
+            onClick={() => setShowSignup(true)}
+            className="px-5 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800"
+          >
+            Register
+          </button>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="bg-slate-900 text-white px-6 md:px-16 py-24">
+        <div className="max-w-6xl mx-auto">
+
+          <p className="text-blue-300 font-semibold mb-4 tracking-wider">
+            THE GLOBAL B2B BUSINESS NETWORK
+          </p>
+
+          <h2 className="text-4xl md:text-6xl font-bold leading-tight max-w-3xl">
+            Connecting Businesses.
+            <span className="text-blue-400"> Growing Globally.</span>
+          </h2>
+
+          <p className="text-slate-300 text-lg mt-6 max-w-2xl leading-8">
+            Discover trusted manufacturers, international dealers and
+            distributors. Build partnerships and expand your business
+            across global markets.
+          </p>
+
+          {/* Homepage Search */}
+          <div className="bg-white rounded-xl p-2 mt-10 max-w-3xl flex flex-col md:flex-row gap-2">
+
+            <input
+              type="text"
+              value={homeSearch}
+              onChange={(e) => setHomeSearch(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  openProtectedPage('marketplace', homeSearch)
+                }
+              }}
+              placeholder="Search products, manufacturers or suppliers..."
+              className="flex-1 px-4 py-3 text-slate-800 outline-none"
+            />
+
+            <button
+              onClick={() => openProtectedPage('marketplace', homeSearch)}
+              className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              Search
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-4 mt-8 text-sm text-slate-300">
+            <span>✓ Global Business Network</span>
+            <span>✓ B2B Connections</span>
+            <span>✓ Business Growth</span>
+          </div>
+
+          {/* Hero Buttons */}
+          <div className="flex flex-wrap gap-3 mt-8">
+
+            <button
+              onClick={() => openProtectedPage('marketplace')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              Explore Marketplace →
+            </button>
+
+            <button
+              onClick={() => openProtectedPage('inquiries')}
+              className="border border-white hover:bg-white hover:text-slate-900 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              View Inquiries →
+            </button>
+
+            <button
+              onClick={() => openProtectedPage('myInquiries')}
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              My Inquiries →
+            </button>
+
+            <button
+              onClick={() => openProtectedPage('notifications')}
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              🔔 Notifications →
+            </button>
+
+            <button
+              onClick={() => openProtectedPage('addProduct')}
+              className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold"
+            >
+              + Add Product
+            </button>
+
+            <button
+              onClick={() => openProtectedPage('myProducts')}
+              className="border border-blue-400 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+            >
+              My Products →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Business Roles */}
+      <section className="px-6 md:px-16 py-20">
+        <div className="max-w-6xl mx-auto">
+
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold">Who We Connect</h2>
+
+            <p className="text-slate-500 mt-3">
+              A platform designed for every business in the supply chain.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+
+            <div className="p-8 border rounded-2xl hover:shadow-lg transition">
+              <div className="text-5xl mb-5">🏭</div>
+
+              <h3 className="text-xl font-bold mb-3">Manufacturers</h3>
+
+              <p className="text-slate-600 leading-7">
+                Showcase your products, connect with global buyers and
+                expand your business into new markets.
+              </p>
+            </div>
+
+            <div className="p-8 border rounded-2xl hover:shadow-lg transition">
+              <div className="text-5xl mb-5">🤝</div>
+
+              <h3 className="text-xl font-bold mb-3">Dealers</h3>
+
+              <p className="text-slate-600 leading-7">
+                Discover reliable suppliers, explore products and
+                establish profitable business relationships.
+              </p>
+            </div>
+
+            <div className="p-8 border rounded-2xl hover:shadow-lg transition">
+              <div className="text-5xl mb-5">🚚</div>
+
+              <h3 className="text-xl font-bold mb-3">Distributors</h3>
+
+              <p className="text-slate-600 leading-7">
+                Find manufacturers, manage supply opportunities and
+                strengthen your distribution network.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Categories */}
+      <section className="bg-slate-50 px-6 md:px-16 py-20">
+        <div className="max-w-6xl mx-auto">
+
+          <div className="mb-12">
+            <h2 className="text-3xl font-bold">Explore Categories</h2>
+
+            <p className="text-slate-500 mt-3">
+              Explore products from different industries.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+
+            {categories.map((category, index) => (
+              <button
+                key={index}
+                onClick={() => openProtectedPage('marketplace')}
+                className="text-left bg-white p-6 rounded-xl border hover:shadow-md transition"
+              >
+                <div className="text-4xl mb-4">
+                  {category.icon}
+                </div>
+
+                <h3 className="font-bold text-lg">
+                  {category.name}
+                </h3>
+
+                <p className="text-slate-500 mt-2">
+                  {category.desc}
+                </p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-6 md:px-16 py-20">
+        <div className="max-w-6xl mx-auto bg-blue-700 text-white rounded-2xl p-10 md:p-16 text-center">
+
+          <h2 className="text-3xl md:text-4xl font-bold">
+            Grow Your Business Globally
+          </h2>
+
+          <p className="mt-5 text-blue-100 max-w-2xl mx-auto">
+            Join Global Trade Hub and connect with manufacturers,
+            dealers and distributors from the business world.
+          </p>
+
+          <button
+            onClick={() => setShowSignup(true)}
+            className="mt-8 bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50"
+          >
+            Join Global Trade Hub
+          </button>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-slate-900 text-white px-6 md:px-16 py-10">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-6">
+
+          <div>
+            <h2 className="text-xl font-bold">GlobalTradeHub</h2>
+
+            <p className="text-slate-400 mt-3">
+              Connecting businesses across borders.
+            </p>
+          </div>
+
+          <div className="text-slate-400 text-sm">
+            © 2026 Global Trade Hub. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+export default App
