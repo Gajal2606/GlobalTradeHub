@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+
 import Signup from './pages/Signup'
 import Login from './pages/Login'
 import Marketplace from './pages/Marketplace'
@@ -10,6 +11,10 @@ import MyProducts from './pages/MyProducts'
 import Dashboard from './pages/Dashboard'
 import BusinessProfile from './pages/BusinessProfile'
 import Notifications from './pages/Notifications'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import AdminShipments from './pages/AdminShipments'
+import DealerShipments from './pages/DealerShipments'
 
 function App() {
   const [showSignup, setShowSignup] = useState(false)
@@ -23,14 +28,33 @@ function App() {
   const [showBusinessProfile, setShowBusinessProfile] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
 
-  // Homepage search
+  const [showAdminShipments, setShowAdminShipments] = useState(false)
+  const [showDealerShipments, setShowDealerShipments] = useState(false)
+
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+
+  const [resetToken] = useState(() => {
+    const match = window.location.pathname.match(
+      /^\/reset-password\/([^/]+)\/?$/
+    )
+    return match ? decodeURIComponent(match[1]) : null
+  })
+
+  const [showResetPassword, setShowResetPassword] = useState(() => {
+    return /^\/reset-password\/[^/]+\/?$/.test(
+      window.location.pathname
+    )
+  })
+
   const [homeSearch, setHomeSearch] = useState('')
   const [marketplaceSearch, setMarketplaceSearch] = useState('')
 
-  // After login, open Dashboard
+  // After successful login
   const handleLoginSuccess = () => {
     setShowLogin(false)
     setShowSignup(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
     setShowMarketplace(false)
     setShowInquiries(false)
     setShowMyInquiries(false)
@@ -38,10 +62,12 @@ function App() {
     setShowMyProducts(false)
     setShowBusinessProfile(false)
     setShowNotifications(false)
+    setShowAdminShipments(false)
+    setShowDealerShipments(false)
     setShowDashboard(true)
   }
 
-  // Protected navigation
+  // Protected page navigation
   const openProtectedPage = (page, searchValue = null) => {
     const token = localStorage.getItem('token')
 
@@ -56,6 +82,9 @@ function App() {
 
     setShowSignup(false)
     setShowLogin(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
+
     setShowDashboard(false)
     setShowMarketplace(page === 'marketplace')
     setShowInquiries(page === 'inquiries')
@@ -64,9 +93,14 @@ function App() {
     setShowMyProducts(page === 'myProducts')
     setShowBusinessProfile(page === 'businessProfile')
     setShowNotifications(page === 'notifications')
+    setShowAdminShipments(page === 'adminShipments')
+    setShowDealerShipments(page === 'dealerShipments')
+
+    if (page === 'dashboard') {
+      setShowDashboard(true)
+    }
   }
 
-  // Dashboard navigation
   const handleDashboardNavigation = (page) => {
     openProtectedPage(page)
   }
@@ -78,6 +112,8 @@ function App() {
 
     setShowSignup(false)
     setShowLogin(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
     setShowMarketplace(false)
     setShowInquiries(false)
     setShowMyInquiries(false)
@@ -85,9 +121,37 @@ function App() {
     setShowMyProducts(false)
     setShowBusinessProfile(false)
     setShowNotifications(false)
+    setShowAdminShipments(false)
+    setShowDealerShipments(false)
     setShowDashboard(false)
 
     alert('Logged out successfully!')
+  }
+
+  // Reset Password
+  if (showResetPassword) {
+    return (
+      <ResetPassword
+        token={resetToken}
+        onBack={() => {
+          setShowResetPassword(false)
+          window.history.replaceState({}, '', '/')
+          setShowLogin(true)
+        }}
+      />
+    )
+  }
+
+  // Forgot Password
+  if (showForgotPassword) {
+    return (
+      <ForgotPassword
+        onBack={() => {
+          setShowForgotPassword(false)
+          setShowLogin(true)
+        }}
+      />
+    )
   }
 
   // Signup
@@ -101,6 +165,10 @@ function App() {
       <Login
         onBack={() => setShowLogin(false)}
         onLoginSuccess={handleLoginSuccess}
+        onForgotPassword={() => {
+          setShowLogin(false)
+          setShowForgotPassword(true)
+        }}
       />
     )
   }
@@ -111,6 +179,30 @@ function App() {
       <Dashboard
         onNavigate={handleDashboardNavigation}
         onLogout={handleLogout}
+      />
+    )
+  }
+
+  // Admin Shipment Management
+  if (showAdminShipments) {
+    return (
+      <AdminShipments
+        onBack={() => {
+          setShowAdminShipments(false)
+          setShowDashboard(true)
+        }}
+      />
+    )
+  }
+
+  // Dealer Shipment Tracking
+  if (showDealerShipments) {
+    return (
+      <DealerShipments
+        onBack={() => {
+          setShowDealerShipments(false)
+          setShowDashboard(true)
+        }}
       />
     )
   }
@@ -149,12 +241,12 @@ function App() {
     )
   }
 
-  // Supplier received inquiries
+  // View Inquiries
   if (showInquiries) {
     return <ViewInquiries onBack={() => setShowDashboard(true)} />
   }
 
-  // Buyer sent inquiries
+  // My Inquiries
   if (showMyInquiries) {
     return <MyInquiries onBack={() => setShowDashboard(true)} />
   }
@@ -170,12 +262,36 @@ function App() {
   }
 
   const categories = [
-    { icon: '🏭', name: 'Industrial Machinery', desc: 'Equipment & machinery' },
-    { icon: '🌾', name: 'Agriculture', desc: 'Agricultural products' },
-    { icon: '💻', name: 'Electronics', desc: 'Technology & electronics' },
-    { icon: '🧵', name: 'Textiles', desc: 'Fabric & garments' },
-    { icon: '🏗️', name: 'Construction', desc: 'Building materials' },
-    { icon: '📦', name: 'Packaging', desc: 'Packaging solutions' },
+    {
+      icon: '🏭',
+      name: 'Industrial Machinery',
+      desc: 'Equipment & machinery',
+    },
+    {
+      icon: '🌾',
+      name: 'Agriculture',
+      desc: 'Agricultural products',
+    },
+    {
+      icon: '💻',
+      name: 'Electronics',
+      desc: 'Technology & electronics',
+    },
+    {
+      icon: '🧵',
+      name: 'Textiles',
+      desc: 'Fabric & garments',
+    },
+    {
+      icon: '🏗️',
+      name: 'Construction',
+      desc: 'Building materials',
+    },
+    {
+      icon: '📦',
+      name: 'Packaging',
+      desc: 'Packaging solutions',
+    },
   ]
 
   return (
@@ -184,7 +300,6 @@ function App() {
       {/* Navbar */}
       <nav className="bg-white border-b border-slate-200 px-6 md:px-12 py-5 shadow-sm">
 
-        {/* Logo and Authentication Buttons */}
         <div className="flex items-center justify-between gap-4 mb-5">
 
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-blue-700">
@@ -223,8 +338,12 @@ function App() {
               setShowBusinessProfile(false)
               setShowNotifications(false)
               setShowDashboard(false)
+              setShowAdminShipments(false)
+              setShowDealerShipments(false)
               setShowLogin(false)
               setShowSignup(false)
+              setShowForgotPassword(false)
+              setShowResetPassword(false)
             }}
             className="hover:text-blue-700 transition-colors"
           >
@@ -262,6 +381,8 @@ function App() {
               setShowBusinessProfile(false)
               setShowNotifications(false)
               setShowDashboard(false)
+              setShowAdminShipments(false)
+              setShowDealerShipments(false)
             }}
             className="hover:text-blue-700 transition-colors"
           >
@@ -421,9 +542,7 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🏭</div>
-
               <h3 className="text-xl font-bold mb-3">Manufacturers</h3>
-
               <p className="text-slate-600 leading-7">
                 Showcase your products, connect with global buyers and
                 expand your business into new markets.
@@ -432,9 +551,7 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🤝</div>
-
               <h3 className="text-xl font-bold mb-3">Dealers</h3>
-
               <p className="text-slate-600 leading-7">
                 Discover reliable suppliers, explore products and
                 establish profitable business relationships.
@@ -443,9 +560,7 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🚚</div>
-
               <h3 className="text-xl font-bold mb-3">Distributors</h3>
-
               <p className="text-slate-600 leading-7">
                 Find manufacturers, manage supply opportunities and
                 strengthen your distribution network.
@@ -462,7 +577,6 @@ function App() {
 
           <div className="mb-12">
             <h2 className="text-3xl font-bold">Explore Categories</h2>
-
             <p className="text-slate-500 mt-3">
               Explore products from different industries.
             </p>
@@ -523,7 +637,6 @@ function App() {
 
           <div>
             <h2 className="text-xl font-bold">GlobalTradeHub</h2>
-
             <p className="text-slate-400 mt-3">
               Connecting businesses across borders.
             </p>
@@ -539,4 +652,5 @@ function App() {
     </div>
   )
 }
+
 export default App
