@@ -182,13 +182,36 @@ function App() {
     <div className="min-h-screen bg-white text-slate-800">
 
       {/* Navbar */}
-      <nav className="flex flex-wrap items-center justify-between px-6 md:px-12 py-5 border-b">
+      <nav className="bg-white border-b border-slate-200 px-6 md:px-12 py-5 shadow-sm">
 
-        <h1 className="text-2xl font-bold text-blue-700">
-          GlobalTrade<span className="text-slate-800">Hub</span>
-        </h1>
+        {/* Logo and Authentication Buttons */}
+        <div className="flex items-center justify-between gap-4 mb-5">
 
-        <div className="flex flex-wrap items-center gap-6 mt-3 md:mt-0">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-blue-700">
+            GlobalTrade<span className="text-slate-800">Hub</span>
+          </h1>
+
+          <div className="flex items-center gap-3">
+
+            <button
+              onClick={() => setShowLogin(true)}
+              className="px-6 py-2.5 text-sm font-semibold text-blue-700 bg-white border border-blue-600 rounded-xl hover:bg-blue-50 hover:shadow-md transition-all duration-200"
+            >
+              Login
+            </button>
+
+            <button
+              onClick={() => setShowSignup(true)}
+              className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-700 rounded-xl hover:bg-blue-800 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+            >
+              Register
+            </button>
+
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[15px] font-medium text-slate-700">
 
           <button
             onClick={() => {
@@ -203,28 +226,28 @@ function App() {
               setShowLogin(false)
               setShowSignup(false)
             }}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Home
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Marketplace
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Manufacturers
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Distributors
           </button>
@@ -240,67 +263,50 @@ function App() {
               setShowNotifications(false)
               setShowDashboard(false)
             }}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             About
           </button>
 
           <button
             onClick={() => openProtectedPage('inquiries')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             View Inquiries
           </button>
 
           <button
             onClick={() => openProtectedPage('myInquiries')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             My Inquiries
           </button>
 
           <button
             onClick={() => openProtectedPage('notifications')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             🔔 Notifications
           </button>
 
           <button
             onClick={() => openProtectedPage('myProducts')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             My Products
           </button>
 
           <button
             onClick={() => openProtectedPage('addProduct')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Add Product
           </button>
-        </div>
 
-        {/* Login and Register */}
-        <div className="flex gap-3 mt-3 md:mt-0">
-
-          <button
-            onClick={() => setShowLogin(true)}
-            className="px-5 py-2 text-blue-700 border border-blue-700 rounded-lg hover:bg-blue-50"
-          >
-            Login
-          </button>
-
-          <button
-            onClick={() => setShowSignup(true)}
-            className="px-5 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800"
-          >
-            Register
-          </button>
         </div>
       </nav>
 
-      {/* Hero */}
+      {/* Hero Section */}
       <section className="bg-slate-900 text-white px-6 md:px-16 py-24">
         <div className="max-w-6xl mx-auto">
 
@@ -337,10 +343,11 @@ function App() {
 
             <button
               onClick={() => openProtectedPage('marketplace', homeSearch)}
-              className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-semibold"
+              className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               Search
             </button>
+
           </div>
 
           <div className="flex flex-wrap gap-4 mt-8 text-sm text-slate-300">
@@ -354,45 +361,46 @@ function App() {
 
             <button
               onClick={() => openProtectedPage('marketplace')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               Explore Marketplace →
             </button>
 
             <button
               onClick={() => openProtectedPage('inquiries')}
-              className="border border-white hover:bg-white hover:text-slate-900 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-white hover:bg-white hover:text-slate-900 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               View Inquiries →
             </button>
 
             <button
               onClick={() => openProtectedPage('myInquiries')}
-              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               My Inquiries →
             </button>
 
             <button
               onClick={() => openProtectedPage('notifications')}
-              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               🔔 Notifications →
             </button>
 
             <button
               onClick={() => openProtectedPage('addProduct')}
-              className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold"
+              className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold transition"
             >
               + Add Product
             </button>
 
             <button
               onClick={() => openProtectedPage('myProducts')}
-              className="border border-blue-400 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-400 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               My Products →
             </button>
+
           </div>
         </div>
       </section>
@@ -443,6 +451,7 @@ function App() {
                 strengthen your distribution network.
               </p>
             </div>
+
           </div>
         </div>
       </section>
@@ -480,11 +489,12 @@ function App() {
                 </p>
               </button>
             ))}
+
           </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* Call To Action */}
       <section className="px-6 md:px-16 py-20">
         <div className="max-w-6xl mx-auto bg-blue-700 text-white rounded-2xl p-10 md:p-16 text-center">
 
@@ -499,10 +509,11 @@ function App() {
 
           <button
             onClick={() => setShowSignup(true)}
-            className="mt-8 bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50"
+            className="mt-8 bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
           >
             Join Global Trade Hub
           </button>
+
         </div>
       </section>
 
@@ -521,10 +532,11 @@ function App() {
           <div className="text-slate-400 text-sm">
             © 2026 Global Trade Hub. All rights reserved.
           </div>
+
         </div>
       </footer>
+
     </div>
   )
 }
-
 export default App
