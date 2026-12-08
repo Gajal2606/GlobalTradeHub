@@ -38,7 +38,7 @@ function ViewInquiries({ onBack }) {
       }
 
       const response = await fetch(
-        'https://://global-trade-hub-4amd.onrender.com/api/inquiries/all',
+        'https://global-trade-hub-4amd.onrender.com/api/inquiries/all',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -70,7 +70,7 @@ function ViewInquiries({ onBack }) {
       setError('')
 
       const response = await fetch(
-        `https://://global-trade-hub-4amd.onrender.com/api/inquiries/${id}/status`,
+        `https://global-trade-hub-4amd.onrender.com/api/inquiries/${id}/status`,
         {
           method: 'PATCH',
           headers: {
