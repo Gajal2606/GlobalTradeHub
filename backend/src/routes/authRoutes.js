@@ -185,6 +185,8 @@ router.post('/login', async (req, res) => {
 
 router.post('/forgot-password', async (req, res) => {
   try {
+    console.log('Forgot password request received')
+
     const { email } = req.body
 
     if (!email) {
@@ -194,6 +196,8 @@ router.post('/forgot-password', async (req, res) => {
     }
 
     if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+      console.error('Email configuration is missing')
+
       return res.status(500).json({
         message: 'Email configuration is missing in backend .env',
       })
@@ -202,9 +206,16 @@ router.post('/forgot-password', async (req, res) => {
     const frontendURL =
       process.env.FRONTEND_URL || 'http://localhost:5173'
 
+    const normalizedEmail = email.trim().toLowerCase()
+
     const user = await User.findOne({
-      email: email.trim().toLowerCase(),
+      email: normalizedEmail,
     })
+
+    console.log(
+      'Forgot password account found:',
+      Boolean(user)
+    )
 
     // Avoid revealing whether an account exists
     if (!user) {
@@ -232,8 +243,10 @@ router.post('/forgot-password', async (req, res) => {
     const resetURL =
       `${frontendURL.replace(/\/$/, '')}/reset-password/${resetToken}`
 
+    console.log('Attempting to send password reset email')
+
     // Send reset email
-    await transporter.sendMail({
+    const info = await transporter.sendMail({
       from: `"Global Trade Hub" <${process.env.EMAIL_USER}>`,
       to: user.email,
       subject: 'Global Trade Hub - Password Reset',
@@ -255,6 +268,9 @@ router.post('/forgot-password', async (req, res) => {
         </div>
       `,
     })
+
+    console.log('Password reset email accepted by SMTP:', info.accepted)
+    console.log('Password reset email rejected by SMTP:', info.rejected)
 
     return res.json({
       message:
