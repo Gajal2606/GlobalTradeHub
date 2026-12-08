@@ -87,7 +87,7 @@ function AddProduct({ onBack }) {
       const sellerEmail = user.email || savedProfile.email || ''
       const sellerRole = user.role || ''
 
-      const response = await fetch('http://https://global-trade-hub-4amd.onrender.com/api/products', {
+      const response = await fetch('https://://global-trade-hub-4amd.onrender.com/api/products', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

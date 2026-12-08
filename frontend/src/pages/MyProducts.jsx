@@ -38,7 +38,7 @@ function MyProducts({ onBack }) {
       }
 
       const response = await fetch(
-        'http://https://global-trade-hub-4amd.onrender.com/api/products/all',
+        'https://://global-trade-hub-4amd.onrender.com/api/products/all',
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -85,7 +85,7 @@ function MyProducts({ onBack }) {
       const token = localStorage.getItem('token')
 
       const response = await fetch(
-        `http://https://global-trade-hub-4amd.onrender.com/api/products/${product._id}`,
+        `https://://global-trade-hub-4amd.onrender.com/api/products/${product._id}`,
         {
           method: 'DELETE',
           headers: {
