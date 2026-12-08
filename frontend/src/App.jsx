@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+
 import Signup from './pages/Signup'
 import Login from './pages/Login'
 import Marketplace from './pages/Marketplace'
@@ -10,6 +11,10 @@ import MyProducts from './pages/MyProducts'
 import Dashboard from './pages/Dashboard'
 import BusinessProfile from './pages/BusinessProfile'
 import Notifications from './pages/Notifications'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
+import AdminShipments from './pages/AdminShipments'
+import DealerShipments from './pages/DealerShipments'
 
 function App() {
   const [showSignup, setShowSignup] = useState(false)
@@ -23,14 +28,33 @@ function App() {
   const [showBusinessProfile, setShowBusinessProfile] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
 
-  // Homepage search
+  const [showAdminShipments, setShowAdminShipments] = useState(false)
+  const [showDealerShipments, setShowDealerShipments] = useState(false)
+
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+
+  const [resetToken] = useState(() => {
+    const match = window.location.pathname.match(
+      /^\/reset-password\/([^/]+)\/?$/
+    )
+    return match ? decodeURIComponent(match[1]) : null
+  })
+
+  const [showResetPassword, setShowResetPassword] = useState(() => {
+    return /^\/reset-password\/[^/]+\/?$/.test(
+      window.location.pathname
+    )
+  })
+
   const [homeSearch, setHomeSearch] = useState('')
   const [marketplaceSearch, setMarketplaceSearch] = useState('')
 
-  // After login, open Dashboard
+  // After successful login
   const handleLoginSuccess = () => {
     setShowLogin(false)
     setShowSignup(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
     setShowMarketplace(false)
     setShowInquiries(false)
     setShowMyInquiries(false)
@@ -38,10 +62,12 @@ function App() {
     setShowMyProducts(false)
     setShowBusinessProfile(false)
     setShowNotifications(false)
+    setShowAdminShipments(false)
+    setShowDealerShipments(false)
     setShowDashboard(true)
   }
 
-  // Protected navigation
+  // Protected page navigation
   const openProtectedPage = (page, searchValue = null) => {
     const token = localStorage.getItem('token')
 
@@ -56,6 +82,9 @@ function App() {
 
     setShowSignup(false)
     setShowLogin(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
+
     setShowDashboard(false)
     setShowMarketplace(page === 'marketplace')
     setShowInquiries(page === 'inquiries')
@@ -64,9 +93,14 @@ function App() {
     setShowMyProducts(page === 'myProducts')
     setShowBusinessProfile(page === 'businessProfile')
     setShowNotifications(page === 'notifications')
+    setShowAdminShipments(page === 'adminShipments')
+    setShowDealerShipments(page === 'dealerShipments')
+
+    if (page === 'dashboard') {
+      setShowDashboard(true)
+    }
   }
 
-  // Dashboard navigation
   const handleDashboardNavigation = (page) => {
     openProtectedPage(page)
   }
@@ -78,6 +112,8 @@ function App() {
 
     setShowSignup(false)
     setShowLogin(false)
+    setShowForgotPassword(false)
+    setShowResetPassword(false)
     setShowMarketplace(false)
     setShowInquiries(false)
     setShowMyInquiries(false)
@@ -85,9 +121,37 @@ function App() {
     setShowMyProducts(false)
     setShowBusinessProfile(false)
     setShowNotifications(false)
+    setShowAdminShipments(false)
+    setShowDealerShipments(false)
     setShowDashboard(false)
 
     alert('Logged out successfully!')
+  }
+
+  // Reset Password
+  if (showResetPassword) {
+    return (
+      <ResetPassword
+        token={resetToken}
+        onBack={() => {
+          setShowResetPassword(false)
+          window.history.replaceState({}, '', '/')
+          setShowLogin(true)
+        }}
+      />
+    )
+  }
+
+  // Forgot Password
+  if (showForgotPassword) {
+    return (
+      <ForgotPassword
+        onBack={() => {
+          setShowForgotPassword(false)
+          setShowLogin(true)
+        }}
+      />
+    )
   }
 
   // Signup
@@ -101,6 +165,10 @@ function App() {
       <Login
         onBack={() => setShowLogin(false)}
         onLoginSuccess={handleLoginSuccess}
+        onForgotPassword={() => {
+          setShowLogin(false)
+          setShowForgotPassword(true)
+        }}
       />
     )
   }
@@ -111,6 +179,30 @@ function App() {
       <Dashboard
         onNavigate={handleDashboardNavigation}
         onLogout={handleLogout}
+      />
+    )
+  }
+
+  // Admin Shipment Management
+  if (showAdminShipments) {
+    return (
+      <AdminShipments
+        onBack={() => {
+          setShowAdminShipments(false)
+          setShowDashboard(true)
+        }}
+      />
+    )
+  }
+
+  // Dealer Shipment Tracking
+  if (showDealerShipments) {
+    return (
+      <DealerShipments
+        onBack={() => {
+          setShowDealerShipments(false)
+          setShowDashboard(true)
+        }}
       />
     )
   }
@@ -149,12 +241,12 @@ function App() {
     )
   }
 
-  // Supplier received inquiries
+  // View Inquiries
   if (showInquiries) {
     return <ViewInquiries onBack={() => setShowDashboard(true)} />
   }
 
-  // Buyer sent inquiries
+  // My Inquiries
   if (showMyInquiries) {
     return <MyInquiries onBack={() => setShowDashboard(true)} />
   }
@@ -170,25 +262,71 @@ function App() {
   }
 
   const categories = [
-    { icon: '🏭', name: 'Industrial Machinery', desc: 'Equipment & machinery' },
-    { icon: '🌾', name: 'Agriculture', desc: 'Agricultural products' },
-    { icon: '💻', name: 'Electronics', desc: 'Technology & electronics' },
-    { icon: '🧵', name: 'Textiles', desc: 'Fabric & garments' },
-    { icon: '🏗️', name: 'Construction', desc: 'Building materials' },
-    { icon: '📦', name: 'Packaging', desc: 'Packaging solutions' },
+    {
+      icon: '🏭',
+      name: 'Industrial Machinery',
+      desc: 'Equipment & machinery',
+    },
+    {
+      icon: '🌾',
+      name: 'Agriculture',
+      desc: 'Agricultural products',
+    },
+    {
+      icon: '💻',
+      name: 'Electronics',
+      desc: 'Technology & electronics',
+    },
+    {
+      icon: '🧵',
+      name: 'Textiles',
+      desc: 'Fabric & garments',
+    },
+    {
+      icon: '🏗️',
+      name: 'Construction',
+      desc: 'Building materials',
+    },
+    {
+      icon: '📦',
+      name: 'Packaging',
+      desc: 'Packaging solutions',
+    },
   ]
 
   return (
     <div className="min-h-screen bg-white text-slate-800">
 
       {/* Navbar */}
-      <nav className="flex flex-wrap items-center justify-between px-6 md:px-12 py-5 border-b">
+      <nav className="bg-white border-b border-slate-200 px-6 md:px-12 py-5 shadow-sm">
 
-        <h1 className="text-2xl font-bold text-blue-700">
-          GlobalTrade<span className="text-slate-800">Hub</span>
-        </h1>
+        <div className="flex items-center justify-between gap-4 mb-5">
 
-        <div className="flex flex-wrap items-center gap-6 mt-3 md:mt-0">
+          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-blue-700">
+            GlobalTrade<span className="text-slate-800">Hub</span>
+          </h1>
+
+          <div className="flex items-center gap-3">
+
+            <button
+              onClick={() => setShowLogin(true)}
+              className="px-6 py-2.5 text-sm font-semibold text-blue-700 bg-white border border-blue-600 rounded-xl hover:bg-blue-50 hover:shadow-md transition-all duration-200"
+            >
+              Login
+            </button>
+
+            <button
+              onClick={() => setShowSignup(true)}
+              className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-700 rounded-xl hover:bg-blue-800 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+            >
+              Register
+            </button>
+
+          </div>
+        </div>
+
+        {/* Navigation Links */}
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-3 text-[15px] font-medium text-slate-700">
 
           <button
             onClick={() => {
@@ -200,31 +338,35 @@ function App() {
               setShowBusinessProfile(false)
               setShowNotifications(false)
               setShowDashboard(false)
+              setShowAdminShipments(false)
+              setShowDealerShipments(false)
               setShowLogin(false)
               setShowSignup(false)
+              setShowForgotPassword(false)
+              setShowResetPassword(false)
             }}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Home
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Marketplace
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Manufacturers
           </button>
 
           <button
             onClick={() => openProtectedPage('marketplace')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Distributors
           </button>
@@ -239,68 +381,53 @@ function App() {
               setShowBusinessProfile(false)
               setShowNotifications(false)
               setShowDashboard(false)
+              setShowAdminShipments(false)
+              setShowDealerShipments(false)
             }}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             About
           </button>
 
           <button
             onClick={() => openProtectedPage('inquiries')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             View Inquiries
           </button>
 
           <button
             onClick={() => openProtectedPage('myInquiries')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             My Inquiries
           </button>
 
           <button
             onClick={() => openProtectedPage('notifications')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             🔔 Notifications
           </button>
 
           <button
             onClick={() => openProtectedPage('myProducts')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             My Products
           </button>
 
           <button
             onClick={() => openProtectedPage('addProduct')}
-            className="hover:text-blue-600"
+            className="hover:text-blue-700 transition-colors"
           >
             Add Product
           </button>
-        </div>
 
-        {/* Login and Register */}
-        <div className="flex gap-3 mt-3 md:mt-0">
-
-          <button
-            onClick={() => setShowLogin(true)}
-            className="px-5 py-2 text-blue-700 border border-blue-700 rounded-lg hover:bg-blue-50"
-          >
-            Login
-          </button>
-
-          <button
-            onClick={() => setShowSignup(true)}
-            className="px-5 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800"
-          >
-            Register
-          </button>
         </div>
       </nav>
 
-      {/* Hero */}
+      {/* Hero Section */}
       <section className="bg-slate-900 text-white px-6 md:px-16 py-24">
         <div className="max-w-6xl mx-auto">
 
@@ -337,10 +464,11 @@ function App() {
 
             <button
               onClick={() => openProtectedPage('marketplace', homeSearch)}
-              className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-semibold"
+              className="bg-blue-700 hover:bg-blue-800 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               Search
             </button>
+
           </div>
 
           <div className="flex flex-wrap gap-4 mt-8 text-sm text-slate-300">
@@ -354,45 +482,46 @@ function App() {
 
             <button
               onClick={() => openProtectedPage('marketplace')}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold"
+              className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               Explore Marketplace →
             </button>
 
             <button
               onClick={() => openProtectedPage('inquiries')}
-              className="border border-white hover:bg-white hover:text-slate-900 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-white hover:bg-white hover:text-slate-900 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               View Inquiries →
             </button>
 
             <button
               onClick={() => openProtectedPage('myInquiries')}
-              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               My Inquiries →
             </button>
 
             <button
               onClick={() => openProtectedPage('notifications')}
-              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-300 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               🔔 Notifications →
             </button>
 
             <button
               onClick={() => openProtectedPage('addProduct')}
-              className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold"
+              className="bg-white text-blue-700 hover:bg-blue-50 px-8 py-3 rounded-lg font-semibold transition"
             >
               + Add Product
             </button>
 
             <button
               onClick={() => openProtectedPage('myProducts')}
-              className="border border-blue-400 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold"
+              className="border border-blue-400 hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition"
             >
               My Products →
             </button>
+
           </div>
         </div>
       </section>
@@ -413,9 +542,7 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🏭</div>
-
               <h3 className="text-xl font-bold mb-3">Manufacturers</h3>
-
               <p className="text-slate-600 leading-7">
                 Showcase your products, connect with global buyers and
                 expand your business into new markets.
@@ -424,9 +551,7 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🤝</div>
-
               <h3 className="text-xl font-bold mb-3">Dealers</h3>
-
               <p className="text-slate-600 leading-7">
                 Discover reliable suppliers, explore products and
                 establish profitable business relationships.
@@ -435,14 +560,13 @@ function App() {
 
             <div className="p-8 border rounded-2xl hover:shadow-lg transition">
               <div className="text-5xl mb-5">🚚</div>
-
               <h3 className="text-xl font-bold mb-3">Distributors</h3>
-
               <p className="text-slate-600 leading-7">
                 Find manufacturers, manage supply opportunities and
                 strengthen your distribution network.
               </p>
             </div>
+
           </div>
         </div>
       </section>
@@ -453,7 +577,6 @@ function App() {
 
           <div className="mb-12">
             <h2 className="text-3xl font-bold">Explore Categories</h2>
-
             <p className="text-slate-500 mt-3">
               Explore products from different industries.
             </p>
@@ -480,11 +603,12 @@ function App() {
                 </p>
               </button>
             ))}
+
           </div>
         </div>
       </section>
 
-      {/* CTA */}
+      {/* Call To Action */}
       <section className="px-6 md:px-16 py-20">
         <div className="max-w-6xl mx-auto bg-blue-700 text-white rounded-2xl p-10 md:p-16 text-center">
 
@@ -499,10 +623,11 @@ function App() {
 
           <button
             onClick={() => setShowSignup(true)}
-            className="mt-8 bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50"
+            className="mt-8 bg-white text-blue-700 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
           >
             Join Global Trade Hub
           </button>
+
         </div>
       </section>
 
@@ -512,7 +637,6 @@ function App() {
 
           <div>
             <h2 className="text-xl font-bold">GlobalTradeHub</h2>
-
             <p className="text-slate-400 mt-3">
               Connecting businesses across borders.
             </p>
@@ -521,8 +645,10 @@ function App() {
           <div className="text-slate-400 text-sm">
             © 2026 Global Trade Hub. All rights reserved.
           </div>
+
         </div>
       </footer>
+
     </div>
   )
 }

@@ -23,10 +23,17 @@ const userSchema = new mongoose.Schema(
     },
 
     role: {
-      type: String,
-      required: true,
-      enum: ['manufacturer', 'dealer', 'distributor', 'admin'],
-    },
+  type: String,
+  required: true,
+  enum: [
+    'buyer',
+    'seller',
+    'admin',
+    'manufacturer',
+    'dealer',
+    'distributor',
+  ],
+},
 
     companyName: {
       type: String,
@@ -46,6 +53,17 @@ const userSchema = new mongoose.Schema(
     businessDescription: {
       type: String,
       default: '',
+    },
+
+    // Forgot password fields
+    resetPasswordToken: {
+      type: String,
+      default: null,
+    },
+
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
     },
   },
   { timestamps: true }
