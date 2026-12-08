@@ -11,7 +11,7 @@ function DealerShipments({ onBack }) {
       try {
         const token = localStorage.getItem('token')
 
-        const res = await fetch('http://localhost:5000/api/shipments/my', {
+        const res = await fetch('https://global-trade-hub-4amd.onrender.com/api/shipments/my', {
           headers: {
             Authorization: `Bearer ${token}`,
           },

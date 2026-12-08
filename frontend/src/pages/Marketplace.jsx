@@ -48,7 +48,7 @@ function Marketplace({ onBack, initialSearch = '' }) {
       setError('')
 
       const response = await fetch(
-        'http://127.0.0.1:5000/api/products/all'
+        'http://https://global-trade-hub-4amd.onrender.com/api/products/all'
       )
 
       if (!response.ok) {
@@ -91,7 +91,7 @@ function Marketplace({ onBack, initialSearch = '' }) {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:5000/api/products/${editingProduct._id}`,
+        `http://https://global-trade-hub-4amd.onrender.com/api/products/${editingProduct._id}`,
         {
           method: 'PUT',
           headers: {
@@ -152,7 +152,7 @@ function Marketplace({ onBack, initialSearch = '' }) {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:5000/api/products/${product._id}`,
+        `http://https://global-trade-hub-4amd.onrender.com/api/products/${product._id}`,
         {
           method: 'DELETE',
           headers: {
@@ -197,7 +197,7 @@ function Marketplace({ onBack, initialSearch = '' }) {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:5000/api/inquiries',
+        'http://https://global-trade-hub-4amd.onrender.com/api/inquiries',
         {
           method: 'POST',
           headers: {

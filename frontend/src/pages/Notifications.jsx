@@ -28,7 +28,7 @@ function Notifications({ onBack }) {
 
       const token = localStorage.getItem('token')
 
-      const response = await fetch('http://localhost:5000/api/notifications', {
+      const response = await fetch('https://global-trade-hub-4amd.onrender.com/api/notifications', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -58,7 +58,7 @@ function Notifications({ onBack }) {
       const token = localStorage.getItem('token')
 
       const response = await fetch(
-        `http://localhost:5000/api/notifications/${notificationId}/read`,
+        `https://global-trade-hub-4amd.onrender.com/api/notifications/${notificationId}/read`,
         {
           method: 'PATCH',
           headers: {

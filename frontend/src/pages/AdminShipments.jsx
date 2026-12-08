@@ -18,7 +18,7 @@ function AdminShipments({ onBack }) {
   })
 
   const token = localStorage.getItem('token')
-  const API = 'http://localhost:5000/api/shipments'
+  const API = 'https://global-trade-hub-4amd.onrender.com/api/shipments'
 
   const fetchShipments = async () => {
     try {

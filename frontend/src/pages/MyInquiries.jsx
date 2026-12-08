@@ -34,7 +34,7 @@ function MyInquiries({ onBack }) {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:5000/api/inquiries/my',
+        'http://https://global-trade-hub-4amd.onrender.com/api/inquiries/my',
         {
           headers: {
             Authorization: `Bearer ${token}`,

@@ -38,7 +38,7 @@ function BusinessProfile({ onBack }) {
         }
 
         const response = await fetch(
-          `http://127.0.0.1:5000/api/business-profiles/${userId}`,
+          `http://https://global-trade-hub-4amd.onrender.com/api/business-profiles/${userId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -72,7 +72,7 @@ function BusinessProfile({ onBack }) {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:5000/api/business-profiles',
+        'http://https://global-trade-hub-4amd.onrender.com/api/business-profiles',
         {
           method: 'POST',
           headers: {
