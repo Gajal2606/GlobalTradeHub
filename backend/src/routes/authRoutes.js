@@ -6,7 +6,6 @@ const User = require('../models/User')
 const bcrypt = require('bcryptjs')
 const jwt = require('jsonwebtoken')
 const crypto = require('crypto')
-const nodemailer = require('nodemailer')
 
 // Allowed signup roles
 const allowedRoles = [
@@ -16,20 +15,6 @@ const allowedRoles = [
   'dealer',
   'distributor',
 ]
-
-// Gmail SMTP transporter
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
-  },
-  connectionTimeout: 20000,
-  greetingTimeout: 20000,
-  socketTimeout: 30000,
-})
 
 // Auth API test
 router.get('/', (req, res) => {
@@ -59,9 +44,7 @@ router.post('/signup', async (req, res) => {
     const normalizedRole = String(role).trim().toLowerCase()
 
     if (!allowedRoles.includes(normalizedRole)) {
-      return res.status(400).json({
-        message: 'Invalid role',
-      })
+      return res.status(400).json({ message: 'Invalid role' })
     }
 
     if (password.length < 8) {
@@ -148,7 +131,7 @@ router.post('/login', async (req, res) => {
     }
 
     if (!process.env.JWT_SECRET) {
-      throw new Error('JWT_SECRET is missing in .env')
+      throw new Error('JWT_SECRET is missing')
     }
 
     const token = jwt.sign(
@@ -195,11 +178,11 @@ router.post('/forgot-password', async (req, res) => {
       })
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      console.error('Email configuration is missing')
+    if (!process.env.RESEND_API_KEY) {
+      console.error('RESEND_API_KEY is missing')
 
       return res.status(500).json({
-        message: 'Email configuration is missing in backend .env',
+        message: 'Email service is not configured',
       })
     }
 
@@ -217,7 +200,7 @@ router.post('/forgot-password', async (req, res) => {
       Boolean(user)
     )
 
-    // Avoid revealing whether an account exists
+    // Do not reveal whether an account exists
     if (!user) {
       return res.json({
         message:
@@ -243,38 +226,53 @@ router.post('/forgot-password', async (req, res) => {
     const resetURL =
       `${frontendURL.replace(/\/$/, '')}/reset-password/${resetToken}`
 
-    console.log('Attempting to send password reset email')
+    console.log('Attempting to send password reset email through Resend')
 
-    // Send reset email
-    const info = await transporter.sendMail({
-      from: `"Global Trade Hub" <${process.env.EMAIL_USER}>`,
-      to: user.email,
-      subject: 'Global Trade Hub - Password Reset',
-      html: `
-        <div style="font-family:Arial,sans-serif;padding:20px;">
-          <h2>Global Trade Hub</h2>
-          <h3>Password Reset Request</h3>
-          <p>Hello ${user.name},</p>
-          <p>We received a request to reset your password.</p>
-          <p>
-            <a href="${resetURL}"
-               style="background:#2563eb;color:white;padding:12px 20px;text-decoration:none;border-radius:8px;">
-              Reset Password
-            </a>
-          </p>
-          <p>This link expires in 15 minutes.</p>
-          <p>If you did not request this, ignore this email.</p>
-          <p>Regards,<br/>Global Trade Hub Team</p>
-        </div>
-      `,
+    // Send email using Resend API
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Global Trade Hub <onboarding@resend.dev>',
+        to: [user.email],
+        subject: 'Global Trade Hub - Password Reset',
+        html: `
+          <div style="font-family:Arial,sans-serif;padding:20px;">
+            <h2>Global Trade Hub</h2>
+            <h3>Password Reset Request</h3>
+            <p>Hello ${user.name},</p>
+            <p>We received a request to reset your password.</p>
+            <p>
+              <a href="${resetURL}"
+                 style="background:#2563eb;color:white;padding:12px 20px;text-decoration:none;border-radius:8px;">
+                Reset Password
+              </a>
+            </p>
+            <p>This link expires in 15 minutes.</p>
+            <p>If you did not request this, ignore this email.</p>
+            <p>Regards,<br/>Global Trade Hub Team</p>
+          </div>
+        `,
+      }),
     })
 
-    console.log('Password reset email accepted by SMTP:', info.accepted)
-    console.log('Password reset email rejected by SMTP:', info.rejected)
+    const result = await response.json()
+
+    if (!response.ok) {
+      console.error('Resend API error:', result)
+      throw new Error(
+        `Resend API request failed: ${JSON.stringify(result)}`
+      )
+    }
+
+    console.log('Password reset email accepted by Resend:', result.id)
 
     return res.json({
       message:
-        'If an account exists with this email, a password reset link has been sent.',
+        'If an account exists with this email, a reset link has been sent.',
     })
   } catch (error) {
     console.error('Forgot password error:', error)
