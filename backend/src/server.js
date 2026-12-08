@@ -20,16 +20,30 @@ const allowedOrigins = [
   'http://127.0.0.1:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5174',
+  'https://globaltradehub-bm6y.netlify.app',
   process.env.FRONTEND_URL,
 ].filter(Boolean)
 
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests without an Origin header
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (!origin) {
       return callback(null, true)
     }
 
+    // Allow exact registered origins
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+
+    // Allow Netlify deploy-preview URLs for this site
+    if (
+      /^https:\/\/[a-z0-9-]+--globaltradehub-bm6y\.netlify\.app$/.test(origin)
+    ) {
+      return callback(null, true)
+    }
+
+    console.log('Blocked CORS origin:', origin)
     return callback(new Error('Origin not allowed by CORS'))
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
